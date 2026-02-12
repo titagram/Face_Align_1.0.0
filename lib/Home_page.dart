@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
@@ -65,8 +66,19 @@ class _FaceDetectorViewState extends State<FaceDetectorView> {
         text += 'face: ${face.boundingBox}\n\n';
       }
       _text = text;
-      // TODO: set _customPaint to draw boundingRect on top of image
-      _customPaint = null;
+      if (inputImage.filePath != null) {
+        final bytes = await File(inputImage.filePath!).readAsBytes();
+        final decodedImage = await decodeImageFromList(bytes);
+        final painter = FaceDetectorPainter(
+          faces,
+          Size(decodedImage.width.toDouble(), decodedImage.height.toDouble()),
+          InputImageRotation.rotation0deg,
+          CameraLensDirection.back,
+        );
+        _customPaint = CustomPaint(painter: painter);
+      } else {
+        _customPaint = null;
+      }
     }
     _isBusy = false;
     if (mounted) {
