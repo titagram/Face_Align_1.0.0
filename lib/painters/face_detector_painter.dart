@@ -146,3 +146,9 @@ class FaceDetectorPainter extends CustomPainter {
     return oldDelegate.imageSize != imageSize || oldDelegate.faces != faces;
   }
 }
+
+extension FaceExtension on Face {
+  bool isFaceFrontal() {
+    return (headEulerAngleY ?? 0).abs() < 10 && (headEulerAngleZ ?? 0).abs() < 10;
+  }
+}

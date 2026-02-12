@@ -1,30 +1,54 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:face_detection_section14/main.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:face_detection_section14/painters/face_detector_painter.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('isFaceFrontal returns true for frontal face', () {
+    final face = Face(
+      boundingBox: const Rect.fromLTWH(0, 0, 100, 100),
+      landmarks: {},
+      contours: {},
+      headEulerAngleX: 0,
+      headEulerAngleY: 5, // < 10
+      headEulerAngleZ: 5, // < 10
+      smilingProbability: 0,
+      leftEyeOpenProbability: 0,
+      rightEyeOpenProbability: 0,
+      trackingId: 0,
+    );
+    expect(face.isFaceFrontal(), isTrue);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('isFaceFrontal returns false for non-frontal face (yaw)', () {
+    final face = Face(
+      boundingBox: const Rect.fromLTWH(0, 0, 100, 100),
+      landmarks: {},
+      contours: {},
+      headEulerAngleX: 0,
+      headEulerAngleY: 15, // > 10
+      headEulerAngleZ: 0,
+      smilingProbability: 0,
+      leftEyeOpenProbability: 0,
+      rightEyeOpenProbability: 0,
+      trackingId: 0,
+    );
+    expect(face.isFaceFrontal(), isFalse);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('isFaceFrontal returns false for non-frontal face (roll)', () {
+    final face = Face(
+      boundingBox: const Rect.fromLTWH(0, 0, 100, 100),
+      landmarks: {},
+      contours: {},
+      headEulerAngleX: 0,
+      headEulerAngleY: 0,
+      headEulerAngleZ: 15, // > 10
+      smilingProbability: 0,
+      leftEyeOpenProbability: 0,
+      rightEyeOpenProbability: 0,
+      trackingId: 0,
+    );
+    expect(face.isFaceFrontal(), isFalse);
   });
 }
